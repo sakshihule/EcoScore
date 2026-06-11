@@ -1,0 +1,383 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>EcoScore - Retailer Dashboard</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        * {
+            font-family: 'Inter', sans-serif;
+        }
+        
+        body {
+            background: linear-gradient(135deg, #f0fdf4 0%, #dcfce7 50%, #bbf7d0 100%);
+            min-height: 100vh;
+        }
+        
+        .glass-card {
+            background: rgba(255, 255, 255, 0.7);
+            backdrop-filter: blur(20px);
+            border: 1px solid rgba(255, 255, 255, 0.3);
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.1);
+        }
+        
+        .glass-card:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 12px 48px rgba(0, 0, 0, 0.15);
+        }
+        
+        .sidebar-item {
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+        
+        .sidebar-item:hover {
+            background: linear-gradient(90deg, rgba(34, 197, 94, 0.1) 0%, transparent 100%);
+            transform: translateX(8px);
+        }
+        
+        .sidebar-item.active {
+            background: linear-gradient(90deg, rgba(34, 197, 94, 0.2) 0%, transparent 100%);
+            border-left: 4px solid #22c55e;
+        }
+        
+        .gradient-text {
+            background: linear-gradient(135deg, #16a34a 0%, #22c55e 50%, #10b981 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+        
+        .glow-button {
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .glow-button::before {
+            content: '';
+            position: absolute;
+            top: -50%;
+            left: -50%;
+            width: 200%;
+            height: 200%;
+            background: radial-gradient(circle, rgba(34, 197, 94, 0.3) 0%, transparent 70%);
+            opacity: 0;
+            transition: opacity 0.3s;
+        }
+        
+        .glow-button:hover::before {
+            opacity: 1;
+        }
+        
+        .metric-value {
+            background: linear-gradient(135deg, #15803d 0%, #22c55e 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+        
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        
+        .animate-fade-in {
+            animation: fadeIn 0.6s ease-out forwards;
+        }
+        
+        @keyframes pulse {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+        }
+        
+        .animate-pulse-slow {
+            animation: pulse 3s ease-in-out infinite;
+        }
+        
+        .leaf-pattern {
+            background-image: url("data:image/svg+xml,%3Csvg width='60' height='60' viewBox='0 0 60 60' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='M30 5c-5 10-15 15-25 20 10 5 20 10 25 20 5-10 15-15 25-20-10-5-20-10-25-20z' fill='%2322c55e' fill-opacity='0.03'/%3E%3C/svg%3E");
+        }
+    </style>
+</head>
+<body class="leaf-pattern">
+    <div class="flex min-h-screen">
+        <!-- Sidebar -->
+        <aside class="w-64 glass-card fixed h-full z-10">
+            <div class="p-6">
+                <div class="flex items-center space-x-3 mb-8">
+                    <div class="w-12 h-12 bg-gradient-to-br from-green-500 to-emerald-600 rounded-xl flex items-center justify-center shadow-lg animate-pulse-slow">
+                        <svg class="w-7 h-7 text-white" fill="currentColor" viewBox="0 0 20 20">
+                            <path d="M10 2a8 8 0 100 16 8 8 0 000-16zm1 11H9v-2h2v2zm0-4H9V5h2v4z"/>
+                        </svg>
+                    </div>
+                    <div>
+                        <h1 class="text-2xl font-bold gradient-text">EcoScore</h1>
+                        <p class="text-xs text-gray-500">Retailer Portal</p>
+                    </div>
+                </div>
+                
+                <nav class="space-y-2">
+                    <a href="#" class="sidebar-item active flex items-center space-x-3 px-4 py-3 rounded-lg">
+                        <svg class="w-5 h-5 text-green-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2V6zM14 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2V6zM4 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2v-2zM14 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2v-2z"/>
+                        </svg>
+                        <span class="font-medium text-gray-700">Dashboard</span>
+                    </a>
+                    <a href="{% url 'browse_products' %}" class="sidebar-item flex items-center space-x-3 px-4 py-3 rounded-lg">
+                        <svg class="w-5 h-5 text-green-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/>
+                        </svg>
+                        <span class="font-medium text-gray-700">Browse Products</span>
+                    </a>
+                    <a href="{% url 'home' %}" class="sidebar-item flex items-center space-x-3 px-4 py-3 rounded-lg">
+                        <svg class="w-5 h-5 text-red-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1"/>
+                        </svg>
+                        <span class="font-medium text-red-500">Logout</span>
+                    </a>
+                </nav>
+            </div>
+        </aside>
+        
+        <!-- Main Content -->
+        <main class="ml-64 flex-1 p-8">
+            <!-- Header -->
+            <div class="mb-8 animate-fade-in">
+                <h2 class="text-4xl font-bold mb-2">Welcome back, <span class="gradient-text">{{ user.username }}</span></h2>
+                <p class="text-gray-600">Track your sustainable purchasing and eco-friendly products</p>
+            </div>
+            
+            {% if messages %}
+                {% for message in messages %}
+                <div class="mb-6 p-4 rounded-xl glass-card animate-fade-in {% if message.tags == 'error' %}border-red-500{% else %}border-green-500{% endif %}">
+                    <p class="{% if message.tags == 'error' %}text-red-700{% else %}text-green-700{% endif %} font-medium">{{ message }}</p>
+                </div>
+                {% endfor %}
+            {% endif %}
+            
+            <!-- Metrics Grid -->
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-8">
+                <div class="glass-card rounded-2xl p-6 animate-fade-in" style="animation-delay: 0.1s">
+                    <div class="flex items-center justify-between mb-4">
+                        <div class="w-12 h-12 bg-gradient-to-br from-blue-500 to-blue-600 rounded-xl flex items-center justify-center">
+                            <svg class="w-6 h-6 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 11V7a4 4 0 00-8 0v4M5 9h14l1 12H4L5 9z"/>
+                            </svg>
+                        </div>
+                        <span class="text-xs font-semibold text-blue-600 bg-blue-100 px-2 py-1 rounded-full">Total</span>
+                    </div>
+                    <h3 class="text-gray-600 text-sm mb-2">Total Purchases</h3>
+                    <p class="text-4xl font-bold metric-value">{{ total_purchases }}</p>
+                </div>
+                
+                <div class="glass-card rounded-2xl p-6 animate-fade-in" style="animation-delay: 0.2s">
+                    <div class="flex items-center justify-between mb-4">
+                        <div class="w-12 h-12 bg-gradient-to-br from-green-500 to-emerald-600 rounded-xl flex items-center justify-center">
+                            <svg class="w-6 h-6 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/>
+                            </svg>
+                        </div>
+                        <span class="text-xs font-semibold text-green-600 bg-green-100 px-2 py-1 rounded-full">Eco</span>
+                    </div>
+                    <h3 class="text-gray-600 text-sm mb-2">Avg Eco-Score</h3>
+                    <p class="text-4xl font-bold metric-value">{{ avg_eco_score }}</p>
+                </div>
+                
+                <div class="glass-card rounded-2xl p-6 animate-fade-in" style="animation-delay: 0.3s">
+                    <div class="flex items-center justify-between mb-4">
+                        <div class="w-12 h-12 bg-gradient-to-br from-purple-500 to-purple-600 rounded-xl flex items-center justify-center">
+                            <svg class="w-6 h-6 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/>
+                            </svg>
+                        </div>
+                        <span class="text-xs font-semibold text-purple-600 bg-purple-100 px-2 py-1 rounded-full">Spent</span>
+                    </div>
+                    <h3 class="text-gray-600 text-sm mb-2">Total Spent</h3>
+                    <p class="text-4xl font-bold metric-value">₹{{ total_spent }}</p>
+                </div>
+                
+                <div class="glass-card rounded-2xl p-6 animate-fade-in" style="animation-delay: 0.4s">
+                    <div class="flex items-center justify-between mb-4">
+                        <div class="w-12 h-12 bg-gradient-to-br from-orange-500 to-orange-600 rounded-xl flex items-center justify-center">
+                            <svg class="w-6 h-6 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 7h8m0 0v8m0-8l-8 8-4-4-6 6"/>
+                            </svg>
+                        </div>
+                        <span class="text-xs font-semibold text-orange-600 bg-orange-100 px-2 py-1 rounded-full">{{ eco_percentage }}%</span>
+                    </div>
+                    <h3 class="text-gray-600 text-sm mb-2">Eco-Friendly %</h3>
+                    <p class="text-4xl font-bold metric-value">{{ eco_percentage }}%</p>
+                </div>
+            </div>
+            
+            <!-- Charts Section -->
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-8">
+                <!-- Purchase Trend -->
+                <div class="glass-card rounded-2xl p-6 animate-fade-in" style="animation-delay: 0.5s">
+                    <h3 class="text-xl font-bold mb-6 text-gray-800">Purchase Trend</h3>
+                    <canvas id="purchaseChart" height="300"></canvas>
+                </div>
+                
+                <!-- Eco Score Gauge -->
+                <div class="glass-card rounded-2xl p-6 animate-fade-in" style="animation-delay: 0.6s">
+                    <h3 class="text-xl font-bold mb-6 text-gray-800">Your Eco-Impact</h3>
+                    <div class="flex items-center justify-center">
+                        <canvas id="ecoGauge" width="300" height="300"></canvas>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Quick Actions & Stats -->
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-8">
+                <div class="glass-card rounded-2xl p-6 animate-fade-in" style="animation-delay: 0.7s">
+                    <h3 class="text-xl font-bold mb-6 text-gray-800">Quick Actions</h3>
+                    <div class="space-y-4">
+                        <a href="{% url 'browse_products' %}" class="glow-button block w-full py-4 px-6 bg-gradient-to-r from-green-500 to-emerald-600 text-white rounded-xl font-semibold text-center shadow-lg hover:shadow-2xl transition-all">
+                            <span class="relative z-10">🔍 Browse Products</span>
+                        </a>
+                        <div class="p-4 bg-gradient-to-r from-blue-50 to-green-50 rounded-xl border border-blue-200">
+                            <h4 class="font-semibold text-gray-800 mb-2">💡 Sustainability Tip</h4>
+                            <p class="text-sm text-gray-600">Choosing products with high eco-scores helps reduce environmental impact. Look for scores above 70 for eco-friendly options!</p>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Top Eco Products -->
+                <div class="glass-card rounded-2xl p-6 animate-fade-in" style="animation-delay: 0.8s">
+                    <h3 class="text-xl font-bold mb-6 text-gray-800">Eco-Score Distribution</h3>
+                    <div class="space-y-4">
+                        <div class="flex items-center justify-between p-3 bg-green-50 rounded-lg">
+                            <span class="font-medium text-gray-700">Excellent (80+)</span>
+                            <span class="text-green-600 font-bold">🌟 Best Choice</span>
+                        </div>
+                        <div class="flex items-center justify-between p-3 bg-blue-50 rounded-lg">
+                            <span class="font-medium text-gray-700">Good (60-79)</span>
+                            <span class="text-blue-600 font-bold">✅ Eco-Friendly</span>
+                        </div>
+                        <div class="flex items-center justify-between p-3 bg-yellow-50 rounded-lg">
+                            <span class="font-medium text-gray-700">Fair (40-59)</span>
+                            <span class="text-yellow-600 font-bold">⚠️ Moderate</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Purchase History Table -->
+            <div class="glass-card rounded-2xl p-6 animate-fade-in" style="animation-delay: 0.9s">
+                <h3 class="text-2xl font-bold mb-6 text-gray-800">Purchase History</h3>
+                <div class="overflow-x-auto">
+                    <table class="w-full">
+                        <thead>
+                            <tr class="border-b border-gray-200">
+                                <th class="text-left py-4 px-4 text-sm font-semibold text-gray-600">Product</th>
+                                <th class="text-left py-4 px-4 text-sm font-semibold text-gray-600">Supplier</th>
+                                <th class="text-left py-4 px-4 text-sm font-semibold text-gray-600">Quantity</th>
+                                <th class="text-left py-4 px-4 text-sm font-semibold text-gray-600">Total Price</th>
+                                <th class="text-left py-4 px-4 text-sm font-semibold text-gray-600">Eco-Score</th>
+                                <th class="text-left py-4 px-4 text-sm font-semibold text-gray-600">Date</th>
+                            </tr>
+                        </thead>
+                        <tbody class="divide-y divide-gray-100">
+                            {% for purchase in purchases %}
+                            <tr class="hover:bg-green-50 transition-colors">
+                                <td class="py-4 px-4 font-semibold text-gray-800">{{ purchase.product.name }}</td>
+                                <td class="py-4 px-4 text-gray-600">{{ purchase.product.supplier.username }}</td>
+                                <td class="py-4 px-4 font-medium text-gray-800">{{ purchase.quantity }}</td>
+                                <td class="py-4 px-4 font-semibold text-gray-800">₹{{ purchase.total_price }}</td>
+                                <td class="py-4 px-4">
+                                    <span class="px-4 py-2 bg-gradient-to-r from-green-500 to-emerald-600 text-white rounded-full font-bold shadow-lg">{{ purchase.product.eco_score }}</span>
+                                </td>
+                                <td class="py-4 px-4 text-gray-600">{{ purchase.purchase_date|date:"Y-m-d H:i" }}</td>
+                            </tr>
+                            {% empty %}
+                            <tr>
+                                <td colspan="6" class="py-12 text-center text-gray-500">
+                                    <p class="text-lg mb-4">No purchases yet</p>
+                                    <a href="{% url 'browse_products' %}" class="inline-block px-6 py-3 bg-gradient-to-r from-green-500 to-emerald-600 text-white rounded-xl font-semibold shadow-lg hover:shadow-xl transition-all">Browse products</a>
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </main>
+    </div>
+    
+    <script>
+        // Purchase Trend Chart
+        const purchaseCtx = document.getElementById('purchaseChart').getContext('2d');
+        new Chart(purchaseCtx, {
+            type: 'line',
+            data: {
+                labels: {{ purchase_dates|safe }},
+                datasets: [{
+                    label: 'Purchase Amount (₹)',
+                    data: {{ purchase_amounts|safe }},
+                    borderColor: 'rgba(34, 197, 94, 1)',
+                    backgroundColor: 'rgba(34, 197, 94, 0.1)',
+                    tension: 0.4,
+                    fill: true,
+                    pointBackgroundColor: 'rgba(34, 197, 94, 1)',
+                    pointBorderColor: '#fff',
+                    pointBorderWidth: 2,
+                    pointRadius: 6
+                }]
+            },
+            options: {
+                responsive: true,
+                plugins: {
+                    legend: { display: false }
+                },
+                scales: {
+                    y: {
+                        beginAtZero: true
+                    }
+                }
+            }
+        });
+        
+        // Eco Impact Gauge
+        const ecoGaugeCtx = document.getElementById('ecoGauge').getContext('2d');
+        new Chart(ecoGaugeCtx, {
+            type: 'doughnut',
+            data: {
+                datasets: [{
+                    data: [{{ avg_eco_score }}, {{ eco_gauge_remaining }}],
+                    backgroundColor: [
+                        'rgba(34, 197, 94, 0.8)',
+                        'rgba(229, 231, 235, 0.3)'
+                    ],
+                    borderWidth: 0
+                }]
+            },
+            options: {
+                cutout: '75%',
+                responsive: true,
+                plugins: {
+                    legend: { display: false },
+                    tooltip: { enabled: false }
+                }
+            },
+            plugins: [{
+                id: 'text',
+                beforeDraw: function(chart) {
+                    const { width, height, ctx } = chart;
+                    ctx.restore();
+                    const fontSize = (height / 8).toFixed(0);
+                    ctx.font = `bold ${fontSize}px Inter`;
+                    ctx.textBaseline = 'middle';
+                    ctx.fillStyle = '#16a34a';
+                    const text = '{{ avg_eco_score }}';
+                    const textX = width / 2;
+                    const textY = height / 2;
+                    ctx.fillText(text, textX, textY);
+                    ctx.save();
+                }
+            }]
+        });
+    </script>
+</body>
+</html>
