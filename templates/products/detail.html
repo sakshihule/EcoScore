@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{{ product.name }} - EcoScore</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        * { font-family: 'Inter', sans-serif; }
+        body { background: linear-gradient(135deg, #f0fdf4 0%, #dcfce7 50%, #bbf7d0 100%); }
+        .glass-card { background: rgba(255, 255, 255, 0.7); backdrop-filter: blur(20px); border: 1px solid rgba(255, 255, 255, 0.3); box-shadow: 0 8px 32px rgba(0, 0, 0, 0.1); }
+        .gradient-text { background: linear-gradient(135deg, #16a34a 0%, #22c55e 50%, #10b981 100%); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
+        .metric-value { background: linear-gradient(135deg, #15803d 0%, #22c55e 100%); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
+    </style>
+</head>
+<body class="min-h-screen">
+    <header class="glass-card sticky top-0 z-50 border-b border-green-200">
+        <div class="max-w-7xl mx-auto px-4 py-4">
+            <a href="/" class="text-green-600 font-semibold hover:underline">← Back to Products</a>
+        </div>
+    </header>
+
+    <div class="max-w-5xl mx-auto px-4 py-8">
+        <!-- Breadcrumbs -->
+        <div class="text-sm text-gray-600 mb-6">
+            <a href="/" class="hover:text-green-600">Home</a> / 
+            <a href="/?category={{ product.product_type }}" class="hover:text-green-600">{{ product.get_product_type_display }}</a> / 
+            <span class="text-gray-800 font-semibold">{{ product.name }}</span>
+        </div>
+
+        <!-- Product Details -->
+        <div class="glass-card rounded-2xl p-8 mb-8">
+            <div class="flex justify-between items-start mb-6">
+                <h1 class="text-4xl font-bold text-gray-800">{{ product.name }}</h1>
+                <div class="bg-gradient-to-r from-green-500 to-emerald-600 px-6 py-3 rounded-full">
+                    <span class="text-2xl font-bold text-white">Eco-Score: {{ product.eco_score }}</span>
+                </div>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6 mb-8">
+                <div>
+                    <h3 class="text-xl font-bold mb-4 gradient-text">Product Information</h3>
+                    <div class="space-y-3">
+                        <p class="text-gray-700"><span class="font-semibold">📦 Category:</span> {{ product.get_product_type_display }}</p>
+                        <p class="text-gray-700"><span class="font-semibold">♻️ Material:</span> {{ product.plastic_type }}</p>
+                        <p class="text-gray-700"><span class="font-semibold">🌍 Carbon Footprint:</span> {{ product.carbon_footprint }} kg CO₂</p>
+                        <p class="text-gray-700"><span class="font-semibold">🚚 Transport:</span> {{ product.get_transport_mode_display }}</p>
+                        <p class="text-gray-700"><span class="font-semibold">⛽ Fuel Type:</span> {{ product.get_fuel_type_display }}</p>
+                        <p class="text-gray-700"><span class="font-semibold">💰 Transport Cost:</span> ₹{{ product.transport_cost }}</p>
+                        <p class="text-gray-700"><span class="font-semibold">📜 Certificate:</span> {{ product.authentication_certificate }}</p>
+                    </div>
+                </div>
+
+                <div>
+                    <h3 class="text-xl font-bold mb-4 gradient-text">Environmental Impact</h3>
+                    <div class="space-y-3">
+                        <div class="p-4 bg-green-50 rounded-xl">
+                            <p class="text-sm text-gray-600 mb-1">Eco Rating</p>
+                            <p class="text-2xl font-bold text-green-600">
+                                {% if product.eco_score >= 80 %}🌟 Excellent
+                                {% elif product.eco_score >= 60 %}✅ Good
+                                {% elif product.eco_score >= 40 %}⚠️ Fair
+                                {% else %}❌ Poor{% endif %}
+                            </p>
+                        </div>
+                        <div class="p-4 bg-blue-50 rounded-xl">
+                            <p class="text-sm text-gray-600 mb-1">Recyclable</p>
+                            <p class="text-2xl font-bold text-blue-600">{% if product.is_recyclable %}✓ Yes{% else %}✗ No{% endif %}</p>
+                        </div>
+                        <div class="p-4 bg-purple-50 rounded-xl">
+                            <p class="text-sm text-gray-600 mb-1">Price</p>
+                            <p class="text-3xl font-bold gradient-text">₹{{ product.price }}</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            {% if product.description %}
+            <div class="mb-6">
+                <h3 class="text-xl font-bold mb-3 gradient-text">Description</h3>
+                <p class="text-gray-700">{{ product.description }}</p>
+            </div>
+            {% endif %}
+
+            <div class="p-6 bg-gradient-to-r from-green-50 to-emerald-50 rounded-xl border border-green-200">
+                <h3 class="text-xl font-bold mb-3 text-green-800">Supplier Information</h3>
+                <a href="{% url 'supplier_profile' product.supplier.id %}" class="text-2xl font-bold text-green-600 hover:underline">
+                    {{ product.supplier.company_name|default:product.supplier.username }}
+                </a>
+                <p class="text-gray-600 mt-2">View all products from this supplier →</p>
+            </div>
+        </div>
+
+        <!-- Similar Products -->
+        {% if similar_products %}
+        <div class="mb-8">
+            <h2 class="text-3xl font-bold gradient-text mb-6">Similar Products</h2>
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
+                {% for p in similar_products %}
+                <a href="{% url 'product_detail' p.id %}" class="block glass-card rounded-xl p-4 hover:scale-105 transition-all">
+                    <h4 class="font-bold text-gray-800 mb-2">{{ p.name }}</h4>
+                    <div class="flex justify-between items-center">
+                        <span class="bg-green-500 text-white px-3 py-1 rounded-full text-sm font-bold">{{ p.eco_score }}</span>
+                        <span class="text-xl font-bold gradient-text">₹{{ p.price }}</span>
+                    </div>
+                </a>
+                {% endfor %}
+            </div>
+        </div>
+        {% endif %}
+    </div>
+</body>
+</html>

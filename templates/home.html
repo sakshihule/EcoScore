@@ -1,0 +1,383 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>EcoScore - Sustainable Product Marketplace</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        * {
+            font-family: 'Inter', sans-serif;
+        }
+        
+        body {
+            background: linear-gradient(135deg, #f0fdf4 0%, #dcfce7 50%, #bbf7d0 100%);
+        }
+        
+        .glass-card {
+            background: rgba(255, 255, 255, 0.7);
+            backdrop-filter: blur(20px);
+            border: 1px solid rgba(255, 255, 255, 0.3);
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.1);
+        }
+        
+        .glass-card:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 12px 48px rgba(0, 0, 0, 0.15);
+        }
+        
+        .gradient-text {
+            background: linear-gradient(135deg, #16a34a 0%, #22c55e 50%, #10b981 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+        
+        .metric-value {
+            background: linear-gradient(135deg, #15803d 0%, #22c55e 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+        
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        
+        .animate-fade-in {
+            animation: fadeIn 0.6s ease-out forwards;
+        }
+        
+        .leaf-pattern {
+            background-image: url("data:image/svg+xml,%3Csvg width='60' height='60' viewBox='0 0 60 60' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='M30 5c-5 10-15 15-25 20 10 5 20 10 25 20 5-10 15-15 25-20-10-5-20-10-25-20z' fill='%2322c55e' fill-opacity='0.03'/%3E%3C/svg%3E");
+        }
+    </style>
+</head>
+<body class="leaf-pattern min-h-screen">
+    <!-- Header -->
+    <header class="glass-card sticky top-0 z-50 border-b border-green-200">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4">
+            <div class="flex justify-between items-center">
+                <div class="flex items-center space-x-3">
+                    <div class="w-12 h-12 bg-gradient-to-br from-green-500 to-emerald-600 rounded-xl flex items-center justify-center shadow-lg">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="h-7 w-7 text-white">
+                            <path d="M11 20A7 7 0 0 1 9.8 6.1C15.5 5 17 4.48 19 2c1 2 2 4.18 2 8 0 5.5-4.78 10-10 10Z"></path>
+                            <path d="M2 21c0-3 1.85-5.36 5.08-6C9.5 14.52 12 13 13 12"></path>
+                        </svg>
+                    </div>
+                    <div>
+                        <h1 class="text-2xl font-bold gradient-text">EcoScore</h1>
+                        <p class="text-xs text-gray-600">Sustainable Product Marketplace</p>
+                    </div>
+                </div>
+                <a href="{% url 'login_choice' %}" class="px-6 py-3 bg-gradient-to-r from-green-500 to-emerald-600 text-white rounded-xl font-semibold shadow-lg hover:shadow-xl transition-all">
+                    Login / Sign Up
+                </a>
+            </div>
+        </div>
+    </header>
+
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+        <!-- Hero Section -->
+        <div class="mb-12 animate-fade-in text-center">
+            <h2 class="text-5xl font-bold mb-4 gradient-text">Discover Eco-Friendly Products</h2>
+            <p class="text-xl text-gray-700 max-w-3xl mx-auto">Browse products from verified suppliers with transparent eco-scores. Make sustainable choices that matter.</p>
+        </div>
+
+        <!-- Statistics -->
+        <div class="grid grid-cols-1 md:grid-cols-4 gap-6 mb-12">
+            <div class="glass-card rounded-2xl p-6 animate-fade-in" style="animation-delay: 0.1s">
+                <div class="flex items-center justify-between mb-4">
+                    <div class="w-12 h-12 bg-gradient-to-br from-green-500 to-emerald-600 rounded-xl flex items-center justify-center">
+                        <svg class="w-6 h-6 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4"/>
+                        </svg>
+                    </div>
+                </div>
+                <p class="text-4xl font-bold metric-value mb-2">{{ total_products }}</p>
+                <p class="text-gray-600 font-medium">Total Products</p>
+            </div>
+
+            <div class="glass-card rounded-2xl p-6 animate-fade-in" style="animation-delay: 0.2s">
+                <div class="flex items-center justify-between mb-4">
+                    <div class="w-12 h-12 bg-gradient-to-br from-blue-500 to-blue-600 rounded-xl flex items-center justify-center">
+                        <svg class="w-6 h-6 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4"/>
+                        </svg>
+                    </div>
+                </div>
+                <p class="text-4xl font-bold metric-value mb-2">{{ total_suppliers }}</p>
+                <p class="text-gray-600 font-medium">Verified Suppliers</p>
+            </div>
+
+            <div class="glass-card rounded-2xl p-6 animate-fade-in" style="animation-delay: 0.3s">
+                <div class="flex items-center justify-between mb-4">
+                    <div class="w-12 h-12 bg-gradient-to-br from-purple-500 to-purple-600 rounded-xl flex items-center justify-center">
+                        <svg class="w-6 h-6 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/>
+                        </svg>
+                    </div>
+                </div>
+                <p class="text-4xl font-bold metric-value mb-2">{{ recyclable_products }}</p>
+                <p class="text-gray-600 font-medium">Recyclable Products</p>
+            </div>
+
+            <div class="glass-card rounded-2xl p-6 animate-fade-in" style="animation-delay: 0.4s">
+                <div class="flex items-center justify-between mb-4">
+                    <div class="w-12 h-12 bg-gradient-to-br from-orange-500 to-orange-600 rounded-xl flex items-center justify-center">
+                        <svg class="w-6 h-6 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/>
+                        </svg>
+                    </div>
+                </div>
+                <p class="text-4xl font-bold metric-value mb-2">{{ avg_eco_score }}</p>
+                <p class="text-gray-600 font-medium">Average Eco-Score</p>
+            </div>
+        </div>
+
+        <!-- All Products Section -->
+        <div class="mb-12 animate-fade-in" style="animation-delay: 0.5s">
+            <div class="flex items-center justify-between mb-6">
+                <h3 class="text-3xl font-bold gradient-text">🌱 All Products</h3>
+                <span class="text-gray-600 font-medium">{{ products.count }} products shown</span>
+            </div>
+            
+            <!-- Search Bar -->
+            <div class="glass-card rounded-2xl p-4 mb-4">
+                <form method="GET" action="/" class="flex gap-3">
+                    <input type="text" name="search" value="{{ search_query }}" placeholder="Search products, suppliers..." class="flex-1 px-4 py-3 border border-gray-300 rounded-xl focus:ring-2 focus:ring-green-500 focus:border-transparent">
+                    <input type="hidden" name="category" value="{{ selected_category }}">
+                    <input type="hidden" name="sort" value="{{ selected_sort }}">
+                    <button type="submit" class="px-6 py-3 bg-gradient-to-r from-green-500 to-emerald-600 text-white rounded-xl font-semibold shadow-lg hover:shadow-xl transition-all">
+                        🔍 Search
+                    </button>
+                    {% if search_query %}
+                    <a href="/" class="px-4 py-3 bg-gray-200 text-gray-700 rounded-xl font-semibold hover:bg-gray-300 transition-all">
+                        Clear
+                    </a>
+                    {% endif %}
+                </form>
+            </div>
+            
+            <!-- Filters & Sort -->
+            <div class="glass-card rounded-2xl p-4 mb-6">
+                <div class="flex flex-wrap gap-4 items-center justify-between">
+                    <!-- Category Filter -->
+                    <div class="flex-1">
+                        <p class="text-sm font-semibold text-gray-700 mb-2">Filter by Category:</p>
+                        <div class="flex flex-wrap gap-2">
+                            <a href="/?{% if search_query %}search={{ search_query }}&{% endif %}{% if selected_sort %}sort={{ selected_sort }}{% endif %}" class="px-4 py-2 rounded-full text-sm font-semibold transition-all {% if not selected_category %}bg-gradient-to-r from-green-500 to-emerald-600 text-white shadow-lg{% else %}bg-white text-gray-700 hover:bg-green-50{% endif %}">
+                                All ({{ total_products }})
+                            </a>
+                            {% for label, data in category_counts.items %}
+                            <a href="/?category={{ data.value }}{% if search_query %}&search={{ search_query }}{% endif %}{% if selected_sort %}&sort={{ selected_sort }}{% endif %}" class="px-4 py-2 rounded-full text-sm font-semibold transition-all {% if selected_category == data.value %}bg-gradient-to-r from-green-500 to-emerald-600 text-white shadow-lg{% else %}bg-white text-gray-700 hover:bg-green-50{% endif %}">
+                                {{ label }} ({{ data.count }})
+                            </a>
+                            {% endfor %}
+                        </div>
+                    </div>
+                    
+                    <!-- Sort Options -->
+                    <div class="min-w-[200px]">
+                        <p class="text-sm font-semibold text-gray-700 mb-2">Sort by:</p>
+                        <select onchange="updateSort(this.value)" class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-green-500">
+                            <option value="eco_score_high" {% if selected_sort == 'eco_score_high' or not selected_sort %}selected{% endif %}>Eco-Score (High)</option>
+                            <option value="eco_score_low" {% if selected_sort == 'eco_score_low' %}selected{% endif %}>Eco-Score (Low)</option>
+                            <option value="price_low" {% if selected_sort == 'price_low' %}selected{% endif %}>Price (Low)</option>
+                            <option value="price_high" {% if selected_sort == 'price_high' %}selected{% endif %}>Price (High)</option>
+                            <option value="newest" {% if selected_sort == 'newest' %}selected{% endif %}>Newest</option>
+                        </select>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Products Grid -->
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+                {% for product in products %}
+                <div class="glass-card rounded-2xl p-6 transition-all hover:scale-[1.02]">
+                    <a href="{% url 'product_detail' product.id %}" class="block">
+                        <div class="flex justify-between items-start mb-4">
+                            <h4 class="text-lg font-bold text-gray-800 flex-1">{{ product.name }}</h4>
+                            <div class="bg-gradient-to-r from-green-500 to-emerald-600 px-3 py-2 rounded-full ml-2">
+                                <span class="text-sm font-bold text-white">{{ product.eco_score }}</span>
+                            </div>
+                        </div>
+                        
+                        <div class="space-y-2 mb-4">
+                            <p class="text-sm text-gray-700"><span class="font-semibold">📦 Category:</span> {{ product.get_product_type_display }}</p>
+                            <a href="{% url 'supplier_profile' product.supplier.id %}" class="text-sm text-gray-700 hover:text-green-600 transition-colors block">
+                                <span class="font-semibold">🏭 Supplier:</span> <span class="text-green-600 font-semibold">{{ product.supplier.company_name|default:product.supplier.username }}</span>
+                            </a>
+                            <p class="text-sm text-gray-700"><span class="font-semibold">♻️ Material:</span> {{ product.plastic_type }}</p>
+                            <p class="text-sm text-gray-700"><span class="font-semibold">⭐ Rating:</span> 
+                                {% if product.eco_score >= 80 %}
+                                <span class="text-green-600 font-bold">🌟 Excellent</span>
+                                {% elif product.eco_score >= 60 %}
+                                <span class="text-blue-600 font-bold">✅ Good</span>
+                                {% elif product.eco_score >= 40 %}
+                                <span class="text-yellow-600 font-bold">⚠️ Fair</span>
+                                {% else %}
+                                <span class="text-red-600 font-bold">❌ Poor</span>
+                                {% endif %}
+                            </p>
+                            <p class="text-sm text-gray-700"><span class="font-semibold">🌍 Carbon:</span> {{ product.carbon_footprint }} kg CO₂</p>
+                        </div>
+                        
+                        <div class="flex items-center justify-between pt-4 border-t border-gray-200">
+                            <div class="flex items-center space-x-2">
+                                {% if product.is_recyclable %}
+                                <span class="text-xs bg-green-100 text-green-700 px-3 py-1 rounded-full font-semibold">✓ Recyclable</span>
+                                {% else %}
+                                <span class="text-xs bg-red-100 text-red-700 px-3 py-1 rounded-full font-semibold">✗ Not Recyclable</span>
+                                {% endif %}
+                            </div>
+                            <p class="text-2xl font-bold gradient-text">₹{{ product.price }}</p>
+                        </div>
+                    </a>
+                </div>
+                {% empty %}
+                <div class="col-span-full text-center py-12 glass-card rounded-2xl">
+                    <p class="text-gray-500 text-lg mb-4">No products found.</p>
+                    <a href="/" class="text-green-600 font-semibold hover:underline">View all products</a>
+                </div>
+                {% endfor %}
+            </div>
+            
+            <!-- Pagination -->
+            {% if products.has_other_pages %}
+            <div class="flex justify-center items-center gap-3 mt-8">
+                {% if products.has_previous %}
+                <a href="?page={{ products.previous_page_number }}{% if selected_category %}&category={{ selected_category }}{% endif %}{% if search_query %}&search={{ search_query }}{% endif %}{% if selected_sort %}&sort={{ selected_sort }}{% endif %}" class="px-4 py-2 bg-white rounded-lg shadow hover:bg-green-50 transition-all">
+                    ← Previous
+                </a>
+                {% endif %}
+                
+                <span class="px-4 py-2 bg-gradient-to-r from-green-500 to-emerald-600 text-white rounded-lg shadow">
+                    Page {{ products.number }} of {{ products.paginator.num_pages }}
+                </span>
+                
+                {% if products.has_next %}
+                <a href="?page={{ products.next_page_number }}{% if selected_category %}&category={{ selected_category }}{% endif %}{% if search_query %}&search={{ search_query }}{% endif %}{% if selected_sort %}&sort={{ selected_sort }}{% endif %}" class="px-4 py-2 bg-white rounded-lg shadow hover:bg-green-50 transition-all">
+                    Next →
+                </a>
+                {% endif %}
+            </div>
+            {% endif %}
+        </div>
+
+        <!-- Suppliers Section -->
+        <div class="mb-12 animate-fade-in" style="animation-delay: 0.6s">
+            <h3 class="text-3xl font-bold gradient-text mb-6">🏢 Our Suppliers</h3>
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+                {% for supplier in suppliers %}
+                <div class="glass-card rounded-2xl p-6 transition-all text-center">
+                    <div class="w-16 h-16 bg-gradient-to-br from-blue-500 to-blue-600 rounded-full flex items-center justify-center mx-auto mb-4">
+                        <span class="text-2xl font-bold text-white">{{ supplier.username|first|upper }}</span>
+                    </div>
+                    <h4 class="font-bold text-gray-800 mb-2">{{ supplier.company_name|default:supplier.username }}</h4>
+                    <p class="text-sm text-gray-600 mb-3">{{ supplier.products.count }} Products</p>
+                    <div class="bg-green-50 rounded-lg p-2">
+                        <p class="text-xs text-green-700 font-semibold">Verified Supplier ✓</p>
+                    </div>
+                </div>
+                {% empty %}
+                <div class="col-span-full text-center py-12 glass-card rounded-2xl">
+                    <p class="text-gray-500 text-lg">No suppliers registered yet.</p>
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+
+        <!-- How It Works -->
+        <div class="glass-card rounded-2xl p-8 mb-12 animate-fade-in" style="animation-delay: 0.7s">
+            <h3 class="text-3xl font-bold gradient-text mb-6 text-center">How EcoScore Works</h3>
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                <div class="text-center">
+                    <div class="w-16 h-16 bg-gradient-to-br from-green-500 to-emerald-600 rounded-full flex items-center justify-center mx-auto mb-4">
+                        <span class="text-3xl font-bold text-white">1</span>
+                    </div>
+                    <h4 class="font-bold text-gray-800 mb-2">Suppliers Add Products</h4>
+                    <p class="text-sm text-gray-600">Suppliers list products with environmental data including carbon footprint and recyclability</p>
+                </div>
+                <div class="text-center">
+                    <div class="w-16 h-16 bg-gradient-to-br from-blue-500 to-blue-600 rounded-full flex items-center justify-center mx-auto mb-4">
+                        <span class="text-3xl font-bold text-white">2</span>
+                    </div>
+                    <h4 class="font-bold text-gray-800 mb-2">Eco-Score Calculation</h4>
+                    <p class="text-sm text-gray-600">Our algorithm calculates eco-scores based on materials, transport, and environmental impact</p>
+                </div>
+                <div class="text-center">
+                    <div class="w-16 h-16 bg-gradient-to-br from-purple-500 to-purple-600 rounded-full flex items-center justify-center mx-auto mb-4">
+                        <span class="text-3xl font-bold text-white">3</span>
+                    </div>
+                    <h4 class="font-bold text-gray-800 mb-2">Retailers Choose Wisely</h4>
+                    <p class="text-sm text-gray-600">Retailers browse and purchase eco-friendly products, promoting sustainability</p>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <script>
+        function updateSort(sortValue) {
+            const url = new URL(window.location.href);
+            url.searchParams.set('sort', sortValue);
+            window.location.href = url.toString();
+        }
+    </script>
+    
+    <!-- Footer -->
+    <footer class="glass-card mt-12 border-t border-green-200">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
+            <div class="grid grid-cols-1 md:grid-cols-4 gap-8">
+                <div>
+                    <div class="flex items-center space-x-3 mb-4">
+                        <div class="w-10 h-10 bg-gradient-to-br from-green-500 to-emerald-600 rounded-lg flex items-center justify-center">
+                            <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="h-6 w-6 text-white">
+                                <path d="M11 20A7 7 0 0 1 9.8 6.1C15.5 5 17 4.48 19 2c1 2 2 4.18 2 8 0 5.5-4.78 10-10 10Z"></path>
+                                <path d="M2 21c0-3 1.85-5.36 5.08-6C9.5 14.52 12 13 13 12"></path>
+                            </svg>
+                        </div>
+                        <h3 class="text-xl font-bold gradient-text">EcoScore</h3>
+                    </div>
+                    <p class="text-sm text-gray-600">Building a sustainable future through transparent eco-scoring and responsible consumption.</p>
+                </div>
+                
+                <div>
+                    <h4 class="font-bold text-gray-800 mb-3">Quick Links</h4>
+                    <ul class="space-y-2 text-sm">
+                        <li><a href="/" class="text-gray-600 hover:text-green-600 transition-colors">Home</a></li>
+                        <li><a href="/login/" class="text-gray-600 hover:text-green-600 transition-colors">Login</a></li>
+                        <li><a href="/login/supplier/" class="text-gray-600 hover:text-green-600 transition-colors">Supplier Portal</a></li>
+                        <li><a href="/login/retailer/" class="text-gray-600 hover:text-green-600 transition-colors">Retailer Portal</a></li>
+                    </ul>
+                </div>
+                
+                <div>
+                    <h4 class="font-bold text-gray-800 mb-3">Resources</h4>
+                    <ul class="space-y-2 text-sm">
+                        <li><a href="#" class="text-gray-600 hover:text-green-600 transition-colors">About Us</a></li>
+                        <li><a href="#" class="text-gray-600 hover:text-green-600 transition-colors">How It Works</a></li>
+                        <li><a href="#" class="text-gray-600 hover:text-green-600 transition-colors">Eco-Score Guide</a></li>
+                        <li><a href="#" class="text-gray-600 hover:text-green-600 transition-colors">FAQ</a></li>
+                    </ul>
+                </div>
+                
+                <div>
+                    <h4 class="font-bold text-gray-800 mb-3">Contact</h4>
+                    <ul class="space-y-2 text-sm text-gray-600">
+                        <li>📧 support@ecoscore.com</li>
+                        <li>📞 +91 98765 43210</li>
+                        <li>📍 Mumbai, India</li>
+                    </ul>
+                </div>
+            </div>
+            
+            <div class="border-t border-gray-200 mt-8 pt-8 text-center text-sm text-gray-600">
+                <p>&copy; 2026 EcoScore. All rights reserved. | Made with 💚 for a sustainable future</p>
+            </div>
+        </div>
+    </footer>
+</body>
+</html>
